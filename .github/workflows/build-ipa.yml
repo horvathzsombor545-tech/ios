@@ -24,11 +24,18 @@ jobs:
         with:
           xcode-version: latest-stable
 
-      - name: Build unsigned Bitwarden.app
+      - name: Generate project if needed and build unsigned app
         run: |
+          if command -v brew >/dev/null 2>&1 && [ -f project.yml ]; then
+            brew install xcodegen || true
+            xcodegen generate || true
+          fi
+          xcodebuild -workspace Bitwarden.xcworkspace -list
+          SCHEME=$(xcodebuild -workspace Bitwarden.xcworkspace -list | awk '/Schemes:/{flag=1;next} flag && NF{print $1; exit}')
+          echo "Using scheme: $SCHEME"
           xcodebuild \
             -workspace Bitwarden.xcworkspace \
-            -scheme Bitwarden \
+            -scheme "$SCHEME" \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build \
@@ -40,7 +47,9 @@ jobs:
       - name: Package IPA
         run: |
           mkdir -p Payload
-          cp -r build/Build/Products/Release-iphoneos/Bitwarden.app Payload/
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          echo "Found app: $APP_PATH"
+          cp -r "$APP_PATH" Payload/
           zip -r Bitwarden-CustomHeaders.ipa Payload
 
       - name: Upload IPA artifact
