@@ -27,8 +27,8 @@ jobs:
       - name: Generate Password Manager Xcode project
         run: |
           brew install xcodegen swiftgen sourcery swiftlint swiftformat
-          swiftgen config run --config swiftgen-bwr.yml || true
-          swiftgen config run --config swiftgen-pm.yml || true
+          brew install xcodegen mint
+          mint bootstrap
           xcodegen generate --spec project-bwk.yml
           xcodegen generate --spec project-pm.yml
 
