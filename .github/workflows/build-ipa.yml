@@ -32,10 +32,10 @@ jobs:
       - name: Build unsigned Bitwarden iOS app only
         run: |
           xcodebuild \
-            -project Bitwarden.xcodeproj \
-            -target Bitwarden \
+            -workspace Bitwarden.xcworkspace \
+            -scheme Bitwarden \
             -configuration Release \
-            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
             -derivedDataPath build \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
