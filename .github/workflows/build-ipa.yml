@@ -54,9 +54,16 @@ jobs:
         run: |
           mkdir -p Payload
           APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
-          echo "Found app: $APP_PATH"
-          cp -r "$APP_PATH" Payload/
-          zip -r Bitwarden-CustomHeaders.ipa Payload
+          cp -r "$APP_PATH" Payload/Bitwarden.app
+          rm -rf Payload/Bitwarden.app/Watch Payload/Bitwarden.app/PlugIns
+          /usr/libexec/PlistBuddy -c "Set :API_KEY AIzaSyDummyKeyForBitwardenSideload12345" Payload/Bitwarden.app/GoogleService-Info.plist || true
+          /usr/libexec/PlistBuddy -c "Set :GCM_SENDER_ID 123456789012" Payload/Bitwarden.app/GoogleService-Info.plist || true
+          /usr/libexec/PlistBuddy -c "Set :GOOGLE_APP_ID 1:123456789012:ios:1234567890abcdef123456" Payload/Bitwarden.app/GoogleService-Info.plist || true
+          /usr/libexec/PlistBuddy -c "Set :PROJECT_ID bitwarden-sideload" Payload/Bitwarden.app/GoogleService-Info.plist || true
+          chmod +x Payload/Bitwarden.app/Bitwarden
+          find Payload/Bitwarden.app/Frameworks -type f -exec codesign --force --sign - {} \; || true
+          codesign --force --sign - Payload/Bitwarden.app
+          zip -qry Bitwarden-CustomHeaders.ipa Payload
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
