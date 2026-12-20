@@ -34,7 +34,7 @@ jobs:
       - name: Build unsigned app
         run: |
           xcodebuild -workspace Bitwarden.xcworkspace -list
-          SCHEME=$(xcodebuild -workspace Bitwarden.xcworkspace -list | awk '/Schemes:/{flag=1;next} flag && NF{print $1; exit}')
+          SCHEME=$(xcodebuild -workspace Bitwarden.xcworkspace -list | awk '/Schemes:/{flag=1;next} flag && /^ *Bitwarden/{print $1; exit}')
           echo "Using scheme: $SCHEME"
           xcodebuild \
             -workspace Bitwarden.xcworkspace \
