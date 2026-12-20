@@ -24,12 +24,15 @@ jobs:
         with:
           xcode-version: latest-stable
 
-      - name: Generate project if needed and build unsigned app
+      - name: Bootstrap Bitwarden project
         run: |
-          if command -v brew >/dev/null 2>&1 && [ -f project.yml ]; then
-            brew install xcodegen || true
-            xcodegen generate || true
-          fi
+          brew install xcodegen || true
+          brew bundle || true
+          chmod +x Scripts/bootstrap.sh
+          ./Scripts/bootstrap.sh
+
+      - name: Build unsigned app
+        run: |
           xcodebuild -workspace Bitwarden.xcworkspace -list
           SCHEME=$(xcodebuild -workspace Bitwarden.xcworkspace -list | awk '/Schemes:/{flag=1;next} flag && NF{print $1; exit}')
           echo "Using scheme: $SCHEME"
