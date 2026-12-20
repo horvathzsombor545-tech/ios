@@ -27,12 +27,14 @@ jobs:
       - name: Generate Password Manager Xcode project
         run: |
           brew install xcodegen swiftgen
+          swiftgen config run --config swiftgen-bwr.yml || true
           swiftgen config run --config swiftgen-pm.yml || true
+          xcodegen generate --spec project-bwk.yml
           xcodegen generate --spec project-pm.yml
 
       - name: Build unsigned Bitwarden Password Manager
         run: |
-          PROJ=$(ls -d *.xcodeproj | head -n 1)
+          PROJ="Bitwarden.xcodeproj"
           echo "Project: $PROJ"
           xcodebuild -project "$PROJ" -list
           SCHEME=$(xcodebuild -project "$PROJ" -list | awk '/Schemes:/{flag=1;next} flag && /^ *Bitwarden/{print $1; exit}')
