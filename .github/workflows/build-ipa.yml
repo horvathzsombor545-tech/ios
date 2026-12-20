@@ -1,0 +1,50 @@
+name: Build Custom Headers IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch PR 2925 (Custom Headers) from upstream Bitwarden
+        run: |
+          git config user.name "Builder"
+          git config user.email "builder@example.com"
+          git fetch https://github.com/bitwarden/ios.git pull/2925/head:pr-2925
+          git checkout pr-2925
+
+      - name: Setup Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Build unsigned Bitwarden.app
+        run: |
+          xcodebuild \
+            -workspace Bitwarden.xcworkspace \
+            -scheme Bitwarden \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/Bitwarden.app Payload/
+          zip -r Bitwarden-CustomHeaders.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bitwarden-CustomHeaders-IPA
+          path: Bitwarden-CustomHeaders.ipa
